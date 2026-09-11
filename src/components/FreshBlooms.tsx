@@ -1,4 +1,4 @@
-import { useSectionProducts, primaryImage, formatRupiah } from '../hooks/useSiteProducts';
+import { useSectionProducts, primaryImage } from '../hooks/useSiteProducts';
 import type { SiteProduct } from '../hooks/useSiteProducts';
 import { ArrowRight } from 'lucide-react';
 
@@ -53,14 +53,13 @@ export default function FreshBlooms({ onSelectProduct }: FreshBloomsProps) {
                     data-aos-delay={index * 150}
                   >
                     {img
-                      ? <img alt={product.name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" src={img} />
+                      ? <img alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" src={img} />
                       : <div className="w-full h-full bg-surface-container" />
                     }
                     <div className="absolute inset-0 bg-black/5 group-hover:bg-black/15 transition-colors" />
                     {/* Hover card */}
                     <div className="absolute bottom-2 md:bottom-6 left-1/2 -translate-x-1/2 bg-surface-white/95 backdrop-blur-md px-2 md:px-5 py-1.5 md:py-3 rounded-full flex flex-col items-center shadow-md w-[88%] md:w-[82%] border border-outline-variant/30 opacity-0 group-hover:opacity-100 scale-95 group-hover:scale-100 transition-all duration-300">
                       <span className="font-label-md text-[10px] md:text-label-md text-primary truncate w-full text-center font-semibold">{product.name}</span>
-                      <span className="font-price text-[9px] md:text-price text-secondary mt-0.5 font-semibold">{formatRupiah(product.price)}</span>
                     </div>
                   </button>
                 );

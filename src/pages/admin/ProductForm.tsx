@@ -6,6 +6,8 @@ import {
   Save, Plus, X, Loader2, AlertCircle, CheckCircle
 } from 'lucide-react';
 import { useToast } from '../../components/Toast';
+import { invalidateProductsCache } from '../../hooks/useSiteProducts';
+import ImageCropModal, { type CropResult } from '../../components/ImageCropModal';
 
 interface ExistingImage {
   id: number;
@@ -112,7 +114,6 @@ const ProductForm: React.FC = () => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [features, setFeatures] = useState<string[]>([]);
-  const [price, setPrice] = useState('');
   const [stockStatus, setStockStatus] = useState<'available' | 'out_of_stock'>('available');
   const [label, setLabel] = useState<'none' | 'best_seller' | 'new'>('none');
   const [homeSection, setHomeSection] = useState<'discover' | 'fresh' | 'bestseller' | ''>('');
@@ -120,6 +121,12 @@ const ProductForm: React.FC = () => {
   const [existingImages, setExistingImages] = useState<ExistingImage[]>([]);
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [newPreviews, setNewPreviews] = useState<string[]>([]);
+
+  // ─── Crop queue ─────────────────────────────────────────────────────────
+  // File yang dipilih user masuk ke antrian crop terlebih dahulu.
+  // cropQueue[0] selalu ditampilkan di modal. Setelah crop/skip → shift queue.
+  const [cropQueue, setCropQueue] = useState<File[]>([]);
+  const [cropTotal, setCropTotal] = useState(0); // total file dalam satu batch seleksi
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -136,7 +143,6 @@ const ProductForm: React.FC = () => {
           setName(p.name);
           setDescription(p.description || '');
           setFeatures(p.features || []);
-          setPrice(Number(p.price).toLocaleString('id-ID'));
           setStockStatus(p.stock_status);
           setLabel(p.label);
           setHomeSection(p.home_section ?? '');
@@ -147,17 +153,35 @@ const ProductForm: React.FC = () => {
     }
   }, [isEdit, id]);
 
+  // Ketika user pilih file → masuk ke crop queue, bukan langsung ke newFiles
   const handleFileSelect = (files: FileList | null) => {
     if (!files) return;
     const valid = Array.from(files).filter(f =>
       ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(f.type)
     );
-    setNewFiles(prev => [...prev, ...valid]);
-    valid.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = e => setNewPreviews(prev => [...prev, e.target?.result as string]);
-      reader.readAsDataURL(file);
-    });
+    if (valid.length === 0) return;
+    setCropTotal(valid.length);
+    setCropQueue(valid);
+  };
+
+  // Callback dari ImageCropModal: file sudah dicrop
+  const handleCropDone = (result: CropResult) => {
+    setNewFiles(prev => [...prev, result.file]);
+    setNewPreviews(prev => [...(prev ?? []), result.preview]);
+    setCropQueue(prev => prev.slice(1)); // lanjut ke file berikutnya
+  };
+
+  // Callback dari ImageCropModal: skip crop, pakai file asli
+  const handleCropSkip = () => {
+    const file = cropQueue[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      setNewFiles(prev => [...prev, file]);
+      setNewPreviews(prev => [...(prev ?? []), e.target?.result as string]);
+    };
+    reader.readAsDataURL(file);
+    setCropQueue(prev => prev.slice(1));
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -268,7 +292,6 @@ const ProductForm: React.FC = () => {
         name, 
         description: description || null, 
         features: features.filter(f => f.trim() !== ''),
-        price: Number(price.toString().replace(/\./g, '')), 
         stock_status: stockStatus, 
         label, 
         home_section: homeSection || null, 
@@ -305,6 +328,9 @@ const ProductForm: React.FC = () => {
         }
         update(tid, { type: 'success', title: 'Produk ditambahkan!', message: `${name} berhasil disimpan.` });
       }
+
+      // Bust semua cache supaya list & home langsung fresh
+      invalidateProductsCache();
 
       setTimeout(() => navigate('/admin/products'), 1200);
     } catch (err: any) {
@@ -397,21 +423,6 @@ const ProductForm: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-            <div style={{ ...s.field, flex: 1 }}>
-              <label style={s.label}>Harga (Rp) *</label>
-              <input 
-                type="text" 
-                value={price} 
-                onChange={e => {
-                  const val = e.target.value.replace(/\D/g, '');
-                  setPrice(val ? Number(val).toLocaleString('id-ID') : '');
-                }}
-                placeholder="150.000" 
-                style={s.input} 
-                required 
-              />
-            </div>
-
             <div style={{ ...s.field, flex: 1 }}>
               <label style={s.label}>Status Stok *</label>
               <select value={stockStatus} onChange={e => setStockStatus(e.target.value as any)} style={s.select}>
@@ -522,6 +533,17 @@ const ProductForm: React.FC = () => {
       </form>
 
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+
+      {/* ─── Crop Modal ──────────────────────────────────────────────────── */}
+      {cropQueue.length > 0 && (
+        <ImageCropModal
+          file={cropQueue[0]}
+          fileIndex={cropTotal - cropQueue.length + 1}
+          totalFiles={cropTotal}
+          onDone={handleCropDone}
+          onSkip={handleCropSkip}
+        />
+      )}
     </div>
   );
 };

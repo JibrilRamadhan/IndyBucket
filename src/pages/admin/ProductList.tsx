@@ -6,6 +6,7 @@ import {
   Images, CheckCircle, XCircle, Star, Sparkles, Loader2, AlertTriangle
 } from 'lucide-react';
 import { useToast } from '../../components/Toast';
+import { invalidateProductsCache } from '../../hooks/useSiteProducts';
 
 interface ProductImage {
   id: number;
@@ -18,7 +19,6 @@ interface Product {
   id: number;
   name: string;
   description: string | null;
-  price: string;
   stock_status: 'available' | 'out_of_stock';
   label: 'none' | 'best_seller' | 'new';
   images: ProductImage[];
@@ -37,9 +37,15 @@ const ProductList: React.FC = () => {
 
   const fetchProducts = async () => {
     try {
-      const res = await fetch(`${API_BASE}/products`);
+      // cache: 'no-store' — bypass browser HTTP cache agar selalu dapat data terbaru
+      const res = await fetch(`${API_BASE}/products`, { cache: 'no-store' });
       const data = await res.json();
-      setProducts(data.products || []);
+      // Normalisasi: pastikan array dan tiap produk images-nya juga array
+      const list = (Array.isArray(data.products) ? data.products : []).map((p: Product) => ({
+        ...p,
+        images: Array.isArray(p.images) ? p.images : [],
+      }));
+      setProducts(list);
     } catch (err) {
       console.error('Gagal memuat produk:', err);
     } finally {
@@ -63,8 +69,9 @@ const ProductList: React.FC = () => {
       if (!session) { navigate('/login'); return; }
 
       const product = products.find(p => p.id === id);
-      if (product && product.images.length > 0) {
-        const filePaths = product.images.map(img => {
+      const productImages = Array.isArray(product?.images) ? product!.images : [];
+      if (product && productImages.length > 0) {
+        const filePaths = productImages.map(img => {
           const parts = img.url.split('/public/products/');
           return parts.length > 1 ? parts[1] : null;
         }).filter(Boolean) as string[];
@@ -80,6 +87,8 @@ const ProductList: React.FC = () => {
 
       if (res.ok) {
         setProducts(prev => prev.filter(p => p.id !== id));
+        // Bust cache supaya home page juga langsung fresh
+        invalidateProductsCache();
         update(tid, { type: 'success', title: 'Produk dihapus', message: `"${name}" berhasil dihapus.` });
       } else {
         update(tid, { type: 'error', title: 'Gagal menghapus', message: 'Terjadi kesalahan pada server.' });
@@ -91,8 +100,6 @@ const ProductList: React.FC = () => {
     }
   };
 
-  const formatRupiah = (price: string) =>
-    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(price));
 
   const getLabelBadge = (label: string) => {
     if (label === 'best_seller') return (
@@ -182,7 +189,6 @@ const ProductList: React.FC = () => {
               {/* Info */}
               <div style={s.cardBody}>
                 <h3 style={s.productName}>{product.name}</h3>
-                <p style={s.productPrice}>{formatRupiah(product.price)}</p>
                 <div style={s.badgeRow}>{getStockBadge(product.stock_status)}</div>
                 {product.description && (
                   <p style={s.productDesc}>
@@ -266,8 +272,7 @@ const s: Record<string, React.CSSProperties> = {
   badge: { position: 'absolute' as const, top: '8px', left: '8px', color: '#fff', padding: '4px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' },
   stockBadge: { padding: '3px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '4px' },
   cardBody: { padding: '16px 20px', flex: '1' },
-  productName: { fontSize: '17px', fontWeight: '600', color: '#1f2937', margin: '0 0 6px 0' },
-  productPrice: { fontSize: '20px', fontWeight: '700', color: '#ec4899', margin: '0 0 10px 0' },
+  productName: { fontSize: '17px', fontWeight: '600', color: '#1f2937', margin: '0 0 10px 0' },
   badgeRow: { display: 'flex', gap: '8px', flexWrap: 'wrap' as const, marginBottom: '8px' },
   productDesc: { fontSize: '13px', color: '#6b7280', lineHeight: '1.5', margin: 0 },
   cardActions: { display: 'flex', gap: '8px', padding: '12px 20px 16px', borderTop: '1px solid #f3f4f6' },

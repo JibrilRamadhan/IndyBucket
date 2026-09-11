@@ -4,8 +4,9 @@ import Layout from './components/Layout';
 import { ToastProvider } from './components/Toast';
 import ScrollToTop from './components/ScrollToTop';
 
+import Home from './pages/Home';
+
 // Lazy load pages for optimized initial bundle size
-const Home = lazy(() => import('./pages/Home'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const Collections = lazy(() => import('./pages/Collections'));
 const Login = lazy(() => import('./pages/Login'));

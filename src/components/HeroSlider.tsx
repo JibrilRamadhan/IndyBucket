@@ -207,19 +207,28 @@ export default function HeroSlider() {
             style={{ transformStyle: "preserve-3d" }}
           >
             <AnimatePresence mode="sync">
-              <motion.img
+              <motion.div
                 key={`bouquet-${slide.id}`}
-                src={slide.bouquet}
-                alt={slide.subtitle}
                 initial={{ opacity: 0, scale: 0.7, y: 80, rotate: -8 }}
                 animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
                 exit={{ opacity: 0, scale: 1.1, y: -60, rotate: 6 }}
                 transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-none absolute h-[70vh] max-h-[720px] w-auto object-contain drop-shadow-2xl"
-                style={{
-                  translateZ: "50px",
-                }}
-              />
+                className="pointer-events-none absolute flex items-center justify-center inset-0"
+                style={{ translateZ: "50px" }}
+              >
+                <picture>
+                  <source srcSet={slide.bouquet.replace('.webp', '.avif')} type="image/avif" />
+                  <source srcSet={slide.bouquet} type="image/webp" />
+                  <img
+                    src={slide.bouquet}
+                    alt={slide.subtitle}
+                    fetchPriority="high"
+                    loading="eager"
+                    decoding="async"
+                    className="pointer-events-none h-[70vh] max-h-[720px] w-auto object-contain drop-shadow-2xl"
+                  />
+                </picture>
+              </motion.div>
             </AnimatePresence>
           </div>
 
@@ -228,10 +237,8 @@ export default function HeroSlider() {
             {slide.floats.map((src, i) => {
               const p = floatPositions[i];
               return (
-                <motion.img
+                <motion.div
                   key={`float-${slide.id}-${i}`}
-                  src={src}
-                  alt=""
                   initial={{ opacity: 0, scale: 0, rotate: p.rot - 40 }}
                   animate={{ opacity: 1, scale: 1, rotate: p.rot }}
                   exit={{ opacity: 0, scale: 0, rotate: p.rot + 40 }}
@@ -246,7 +253,13 @@ export default function HeroSlider() {
                     filter: "drop-shadow(0 20px 30px rgba(0,0,0,0.2))",
                     translateZ: `${120 + i * 20}px`,
                   }}
-                />
+                >
+                  <picture>
+                    <source srcSet={src.replace('.webp', '.avif')} type="image/avif" />
+                    <source srcSet={src} type="image/webp" />
+                    <img src={src} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" />
+                  </picture>
+                </motion.div>
               );
             })}
           </AnimatePresence>

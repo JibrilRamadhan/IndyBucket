@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 import type { SiteProduct } from '../hooks/useSiteProducts';
-import { formatRupiah } from '../hooks/useSiteProducts';
+import { transformImageUrl } from '../hooks/useSiteProducts';
 
 interface ProductModalProps {
   product: SiteProduct | null;
@@ -76,7 +76,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
   const isOOS = product.stock_status === 'out_of_stock';
 
   const waMessage = encodeURIComponent(
-    `Halo Indy Buket! Saya tertarik dengan "${product.name}" (${formatRupiah(product.price)}). Boleh info lebih lanjut?`
+    `Halo Indy Buket! Saya tertarik dengan "${product.name}". Boleh info harga dan detailnya?`
   );
   const waUrl = `https://wa.me/6281554107944?text=${waMessage}`;
 
@@ -126,7 +126,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                     <AnimatePresence mode="wait">
                       <motion.img
                         key={currentImage?.url}
-                        src={currentImage?.url}
+                        src={transformImageUrl(currentImage?.url, 1200) ?? undefined}
                         alt={product.name}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -203,7 +203,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                 {/* ── Right: Info ── */}
                 <div className="flex flex-col p-8 md:p-10">
                   <span className="text-xs font-medium uppercase tracking-[0.3em] text-[#8a6552]">
-                    Detail Koleksi
+                    Detail Karya
                   </span>
                   
                   <h2
@@ -213,8 +213,8 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                     {product.name}
                   </h2>
                   
-                  <div className="mt-2 text-lg font-medium text-[#6A1428]">
-                    {formatRupiah(product.price)}
+                  <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF2EE] text-xs font-medium text-[#8a6552]">
+                    Harga menyesuaikan keinginan Anda
                   </div>
 
                   <p className="mt-5 text-sm leading-relaxed text-[#5c4a43]">
@@ -246,7 +246,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                       }`}
                       onClick={isOOS ? (e) => e.preventDefault() : undefined}
                     >
-                      Pesan Cepat via WA &rarr;
+                      Tanya Harga & Info via WA &rarr;
                     </a>
                   </div>
                 </div>

@@ -2,7 +2,7 @@
 import { Splide, SplideSlide } from '@splidejs/react-splide';
 // @ts-ignore
 import '@splidejs/react-splide/css';
-import { useSectionProducts, primaryImage, formatRupiah } from '../hooks/useSiteProducts';
+import { useSectionProducts, primaryImage } from '../hooks/useSiteProducts';
 import type { SiteProduct } from '../hooks/useSiteProducts';
 import { Sparkles } from 'lucide-react';
 
@@ -81,7 +81,7 @@ export default function Discover({ onSelectProduct }: DiscoverProps) {
                     <div>
                       <div className="relative w-full aspect-[3/4] rounded-t-[10rem] rounded-b-[1rem] overflow-hidden bg-surface-container mb-5 shadow-sm">
                         {img
-                          ? <img alt={product.name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" src={img} />
+                          ? <img alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" src={img} />
                           : <div className="w-full h-full flex items-center justify-center bg-surface-container text-on-surface-variant text-sm">Tidak ada gambar</div>
                         }
                         {badge && (
@@ -92,12 +92,12 @@ export default function Discover({ onSelectProduct }: DiscoverProps) {
                       </div>
                       <div className="text-center px-2">
                         <h3 className="font-headline-sm text-lg text-primary mb-1 group-hover:text-primary-container transition-colors truncate w-full">{product.name}</h3>
-                        <p className="font-price text-sm text-secondary font-semibold">{formatRupiah(product.price)}</p>
+
                       </div>
                     </div>
                     <div className="mt-4 text-center">
                       <span className="inline-flex items-center justify-center text-[11px] font-semibold text-primary-container border-b border-primary-container/0 group-hover:border-primary-container/80 transition-all duration-300 gap-1 pb-0.5">
-                        Pesan Sekarang <span className="translate-x-0 group-hover:translate-x-1 transition-transform">→</span>
+                        Lihat Detail <span className="translate-x-0 group-hover:translate-x-1 transition-transform">→</span>
                       </span>
                     </div>
                   </button>
@@ -122,7 +122,7 @@ export default function Discover({ onSelectProduct }: DiscoverProps) {
                       <div>
                         <div className="relative w-full aspect-[3/4] rounded-t-[8rem] rounded-b-[0.75rem] overflow-hidden bg-surface-container mb-3 shadow-sm">
                           {img
-                            ? <img alt={product.name} className="w-full h-full object-cover" src={img} />
+                            ? <img alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover" src={img} />
                             : <div className="w-full h-full flex items-center justify-center bg-surface-container text-xs text-on-surface-variant">No image</div>
                           }
                           {badge && (
@@ -133,7 +133,7 @@ export default function Discover({ onSelectProduct }: DiscoverProps) {
                         </div>
                         <div className="text-center">
                           <h3 className="font-headline-sm text-sm text-primary mb-0.5 truncate px-1">{product.name}</h3>
-                          <p className="font-price text-xs text-secondary font-semibold">{formatRupiah(product.price)}</p>
+
                         </div>
                       </div>
                     </button>

@@ -1,13 +1,13 @@
-import { useSectionProducts, primaryImage, formatRupiah } from '../hooks/useSiteProducts';
+import { useSectionProducts, primaryImage } from '../hooks/useSiteProducts';
 import type { SiteProduct } from '../hooks/useSiteProducts';
 import { Star } from 'lucide-react';
 
 function SkeletonCard() {
   return (
-    <div className="animate-pulse bg-surface-white/40 backdrop-blur-sm border border-outline-variant/10 rounded-[2rem] p-4 flex flex-col items-center">
-      <div className="w-full aspect-square rounded-xl bg-surface-container mb-4" />
-      <div className="h-4 bg-surface-container rounded w-3/4 mb-2" />
-      <div className="h-3 bg-surface-container rounded w-1/2" />
+    <div className="animate-pulse bg-surface-white/40 backdrop-blur-sm border border-outline-variant/10 rounded-2xl md:rounded-[2rem] p-3 md:p-4 flex flex-col items-center">
+      <div className="w-full aspect-square rounded-xl bg-surface-container mb-3" />
+      <div className="h-3 md:h-4 bg-surface-container rounded w-3/4 mb-2" />
+      <div className="h-2.5 md:h-3 bg-surface-container rounded w-1/2" />
     </div>
   );
 }
@@ -38,12 +38,12 @@ export default function BestSellers({ onSelectProduct }: BestSellersProps) {
           Produk Terlaris Kami
         </h2>
 
-        <div className="grid grid-cols-4 gap-6 w-full">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 w-full">
           {loading
             ? [...Array(4)].map((_, i) => <SkeletonCard key={i} />)
             : displayed.length === 0
             ? (
-              <div className="col-span-4 text-center py-16 text-on-surface-variant">
+              <div className="col-span-2 md:col-span-4 text-center py-16 text-on-surface-variant">
                 <Star className="mx-auto mb-3 opacity-30" size={36} />
                 <p className="text-sm">Belum ada produk best seller.</p>
               </div>
@@ -54,13 +54,13 @@ export default function BestSellers({ onSelectProduct }: BestSellersProps) {
                   <button
                     key={product.id}
                     onClick={() => onSelectProduct?.(product)}
-                    className="text-left group bg-surface-white/30 hover:bg-surface-white/80 backdrop-blur-sm border border-outline-variant/20 rounded-[2rem] p-4 flex flex-col items-center text-center shadow-[0_4px_20px_rgba(122,80,61,0.03)] hover:shadow-[0_16px_40px_rgba(95,57,40,0.08)] hover:-translate-y-1.5 transition-all duration-500 w-full"
+                    className="text-left group bg-surface-white/30 hover:bg-surface-white/80 active:bg-surface-white/90 backdrop-blur-sm border border-outline-variant/20 rounded-2xl md:rounded-[2rem] p-3 md:p-4 flex flex-col items-center text-center shadow-[0_4px_20px_rgba(122,80,61,0.03)] hover:shadow-[0_16px_40px_rgba(95,57,40,0.08)] hover:-translate-y-1.5 transition-all duration-500 w-full"
                     data-aos="zoom-in"
                     data-aos-delay={index * 100}
                   >
-                    <div className="w-full aspect-square rounded-xl overflow-hidden mb-4 relative bg-surface-container shadow-sm">
+                    <div className="w-full aspect-square rounded-xl overflow-hidden mb-3 relative bg-surface-container shadow-sm">
                       {img
-                        ? <img alt={product.name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" src={img} />
+                        ? <img alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" src={img} />
                         : <div className="w-full h-full flex items-center justify-center text-on-surface-variant"><Star size={24} opacity={0.3} /></div>
                       }
                       {product.label === 'best_seller' && (
@@ -69,12 +69,10 @@ export default function BestSellers({ onSelectProduct }: BestSellersProps) {
                         </div>
                       )}
                     </div>
-                    <h3 className="font-headline-sm text-base text-primary mb-1 line-clamp-2 w-full group-hover:text-primary-container transition-colors">
+                    <h3 className="font-headline-sm text-sm md:text-base text-primary mb-1 line-clamp-2 w-full group-hover:text-primary-container transition-colors">
                       {product.name}
                     </h3>
-                    <p className="font-price text-sm text-secondary font-semibold">
-                      {formatRupiah(product.price)}
-                    </p>
+
                   </button>
                 );
               })

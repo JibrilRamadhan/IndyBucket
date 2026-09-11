@@ -10,6 +10,24 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z6S6JH5CV3"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-Z6S6JH5CV3');
+  </script>
+
+  <!-- ⚡ Critical: Preload LCP hero image — browser fetches ini sebelum JS dieksekusi -->
+  <!-- Note: We only preload AVIF because preloading both AVIF & WebP causes Chrome to download BOTH! -->
+  <link rel="preload" as="image" href="/img/hero-fruit.avif" type="image/avif" fetchpriority="high" />
+
+  <!-- DNS prefetch + preconnect untuk Supabase storage (product images) -->
+  <link rel="dns-prefetch" href="https://pgngiimvrnwcjuehtcan.supabase.co" />
+  <link rel="preconnect" href="https://pgngiimvrnwcjuehtcan.supabase.co" crossorigin />
+
   <!-- Primary SEO -->
   <title>Indy Buket | Bouquet, Hampers, Gift & Hantaran Surabaya</title>
   <meta name="title" content="Indy Buket | Buket Premium, Uang & Mawar Satin Surabaya" />
@@ -63,14 +81,26 @@
     }
     </script>
 
-  <!-- Fonts -->
+  <!-- Fonts (non-blocking preload) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
+
+  <!-- Preload main fonts non-blocking: browser fetch font CSS without blocking render -->
+  <link rel="preload" as="style"
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;600&display=swap"
-    rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-    rel="stylesheet">
+    onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'" />
+
+  <!-- Fallback untuk browser tanpa JS -->
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;600&display=swap"
+      rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet">
+  </noscript>
 </head>
 
 <body class="bg-background text-on-background font-body-md text-body-md antialiased overflow-x-hidden">
