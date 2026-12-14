@@ -94,10 +94,11 @@ export default function Navbar() {
             </Link>
 
             {/* Nav Links - Desktop */}
-            <nav className="hidden md:flex gap-8 items-center">
+            <nav className="hidden md:flex gap-4 lg:gap-8 items-center">
               <Link className={getLinkClass('/')} to="/">Home</Link>
               <Link className={getLinkClass('/about')} to="/about">About Us</Link>
               <Link className={getLinkClass('/collections')} to="/collections">Collections</Link>
+              <Link className={getLinkClass('/custom-order')} to="/custom-order">Custom Order</Link>
             </nav>
 
             {/* CTA Button - Desktop */}
@@ -155,6 +156,13 @@ export default function Navbar() {
           <Link className={getMobileLinkClass('/')} to="/">Home</Link>
           <Link className={getMobileLinkClass('/about')} to="/about">About Us</Link>
           <Link className={getMobileLinkClass('/collections')} to="/collections">Collections</Link>
+          <Link
+            className={getMobileLinkClass('/custom-order')}
+            to="/custom-order"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            Custom Order
+          </Link>
 
           <div className="mt-8 flex flex-col gap-4">
             <a

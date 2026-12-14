@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Footer() {
   return (
     <footer className="bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container w-full">
@@ -65,12 +67,12 @@ export default function Footer() {
           <span className="text-on-primary-container font-label-lg text-label-lg font-semibold">
             Customize
           </span>
-          <a
+          <Link
             className="text-on-primary-container/80 hover:text-white transition-colors duration-200 font-label-md text-label-md"
-            href="#"
+            to="/custom-order"
           >
             Build Your Bucket
-          </a>
+          </Link>
           <a
             className="text-on-primary-container/80 hover:text-white transition-colors duration-200 font-label-md text-label-md"
             href="#"
@@ -116,12 +118,12 @@ export default function Footer() {
           <span className="text-on-primary-container font-label-lg text-label-lg font-semibold">
             Informasi
           </span>
-          <a
+          <Link
             className="text-on-primary-container/80 hover:text-white transition-colors duration-200 font-label-md text-label-md"
-            href="#"
+            to="/custom-order"
           >
             Cara Pemesanan
-          </a>
+          </Link>
           <a
             className="text-on-primary-container/80 hover:text-white transition-colors duration-200 font-label-md text-label-md"
             href="#"

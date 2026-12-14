@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Expand } from 'lucide-react';
+import { Link, createSearchParams } from 'react-router-dom';
 import type { SiteProduct } from '../hooks/useSiteProducts';
 import { transformImageUrl } from '../hooks/useSiteProducts';
 
@@ -235,6 +236,15 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
 
                   {/* CTA Buttons */}
                   <div className="mt-auto flex flex-col gap-3 pt-8 sm:flex-row">
+                    <Link
+                      to={{
+                        pathname: '/custom-order',
+                        search: createSearchParams({ referensi: String(product.id) }).toString(),
+                      }}
+                      className="inline-flex flex-1 items-center justify-center rounded-full border border-primary px-6 py-4 text-center text-xs font-medium uppercase tracking-widest text-primary hover:bg-primary/5"
+                    >
+                      Jadikan Referensi
+                    </Link>
                     <a
                       href={waUrl}
                       target="_blank"

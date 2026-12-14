@@ -9,6 +9,7 @@ import Home from './pages/Home';
 // Lazy load pages for optimized initial bundle size
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const Collections = lazy(() => import('./pages/Collections'));
+const CustomOrder = lazy(() => import('./pages/CustomOrder'));
 const Login = lazy(() => import('./pages/Login'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const ProductList = lazy(() => import('./pages/admin/ProductList'));
@@ -41,6 +42,7 @@ function App() {
               <Route index element={<Home />} />
               <Route path="about" element={<AboutUs />} />
               <Route path="collections" element={<Collections />} />
+              <Route path="custom-order" element={<CustomOrder />} />
             </Route>
 
             {/* Admin Routes (No Layout) */}
