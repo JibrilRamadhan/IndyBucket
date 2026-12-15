@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container w-full">
       <div className="grid grid-cols-1 md:grid-cols-6 gap-stack-lg px-gutter py-section-gap-md w-full max-w-container-max mx-auto">
-<div className="md:col-span-2 flex flex-col gap-5">
+        <div className="md:col-span-2 flex flex-col gap-5">
           {/* Logo and Brand */}
           <div className="flex items-center gap-3">
             <div className="relative h-12 w-12 flex items-center justify-center">
@@ -18,23 +18,23 @@ export default function Footer() {
               Indy Bucket
             </span>
           </div>
-          
+
           <p className="font-body-sm text-body-sm text-on-primary-container/90 max-w-xs leading-relaxed">
             Menghadirkan kreasi buket, hampers, dan hantaran premium yang dirangkai khusus untuk menyempurnakan setiap momen berharga Anda.
           </p>
-          
+
           <div className="flex flex-col gap-1.5 text-on-primary-container/80 font-body-sm text-body-sm mt-2">
             <p className="flex items-center gap-2">
-               <span className="w-1 h-1 rounded-full bg-on-primary-container/50"></span>
-               Pemesanan maksimal H-3
+              <span className="w-1 h-1 rounded-full bg-on-primary-container/50"></span>
+              Pemesanan maksimal H-2
             </p>
             <p className="flex items-center gap-2">
-               <span className="w-1 h-1 rounded-full bg-on-primary-container/50"></span>
-               Berbasis di Surabaya
+              <span className="w-1 h-1 rounded-full bg-on-primary-container/50"></span>
+              Berbasis di Surabaya
             </p>
             <p className="flex items-center gap-2">
-               <span className="w-1 h-1 rounded-full bg-on-primary-container/50"></span>
-               Melayani CBD & COD
+              <span className="w-1 h-1 rounded-full bg-on-primary-container/50"></span>
+               Pesanan mulai dibuat setelah uang muka (DP) diterima.
             </p>
           </div>
         </div>
@@ -140,7 +140,7 @@ export default function Footer() {
 
         <div className="md:col-span-6 mt-stack-lg pt-stack-md border-t border-on-primary-container/20 flex flex-col md:flex-row justify-between items-center gap-4">
           <span className="font-body-sm text-body-sm text-on-primary-container/80">
-            © 2024 Indy Bucket. All rights reserved.
+            © {new Date().getFullYear()} Indy Bucket. All rights reserved.
           </span>
         </div>
       </div>

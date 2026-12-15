@@ -208,6 +208,9 @@ export default function CustomOrder() {
               ))}
             </dl>
             <p className="mt-5 text-sm text-on-surface-variant">
+              Anggaran ini jadi acuan. Harga final dikonfirmasi lewat WhatsApp setelah detail buket disepakati.
+            </p>
+            <p className="mt-2 text-sm text-on-surface-variant">
               Setelah WhatsApp terbuka, kirim pesan yang sudah disiapkan untuk meminta konfirmasi.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:justify-end sm:flex-row">
