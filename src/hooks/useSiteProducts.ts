@@ -31,9 +31,14 @@ export function useSiteProducts() {
   const [products, setProducts] = useState<SiteProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     fetch(`${API_BASE}/products`)
-      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) throw new Error('Catalog unavailable');
+        return r.json();
+      })
       .then(d => {
         const list = (d.products ?? []).map((p: SiteProduct) => ({
           ...p,
@@ -41,11 +46,11 @@ export function useSiteProducts() {
         }));
         setProducts(list);
       })
-      .catch(() => setProducts([]))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
 
-  return { products, loading };
+  return { products, loading, failed };
 }
 
 // ─── Shared in-memory + localStorage SWR cache ────────────────────────────────

@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { pageHead } from './lib/seo';
 import Layout from './components/Layout';
 import { ToastProvider } from './components/Toast';
 import ScrollToTop from './components/ScrollToTop';
@@ -31,17 +32,29 @@ const PageLoader = () => (
   </div>
 );
 
+function PageMetadata() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    // Collections resolves the product metadata after loading the catalog.
+    if (/^\/collections\/[^/]+\/?$/.test(pathname)) return;
+    document.head.querySelectorAll('[data-seo]').forEach(tag => tag.remove());
+    document.head.insertAdjacentHTML('beforeend', pageHead(pathname));
+  }, [pathname]);
+  return null;
+}
+
 function App() {
   return (
     <ToastProvider>
       <BrowserRouter>
+        <PageMetadata />
         <ScrollToTop />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="about" element={<AboutUs />} />
-              <Route path="collections" element={<Collections />} />
+              <Route path="collections/:slug?" element={<Collections />} />
               <Route path="custom-order" element={<CustomOrder />} />
             </Route>
 

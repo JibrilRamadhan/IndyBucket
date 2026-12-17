@@ -78,7 +78,7 @@ export default function Navbar() {
               <div className="relative h-10 w-10 rounded-full bg-primary flex items-center justify-center p-1.5 shadow-md">
                 <img
                   src="/img/Logo.webp"
-                  alt="Indy Bucket Logo"
+                  alt="Indy Buket Logo"
                   className="h-full w-full object-contain"
                 />
               </div>
@@ -89,7 +89,7 @@ export default function Navbar() {
                   : { color: undefined }
                 }
               >
-                Indy Bucket
+                Indy Buket
               </span>
             </Link>
 
@@ -103,7 +103,7 @@ export default function Navbar() {
 
             {/* CTA Button - Desktop */}
             <a
-              href="https://wa.me/6281554107944?text=Halo%20Indy%20Bucket"
+              href="https://wa.me/6281554107944?text=Halo%20Indy%20Buket"
               target="_blank"
               rel="noopener noreferrer"
               className={`
@@ -167,7 +167,7 @@ export default function Navbar() {
           <div className="mt-8 flex flex-col gap-4">
             <a
               className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-primary-container text-surface-white rounded-full text-lg hover:bg-primary-container/90 transition-colors duration-200 shadow-md"
-              href="https://wa.me/6281554107944?text=Halo%20Indy%20Bucket,%20saya%20tertarik%20dengan%20produk%20Anda"
+              href="https://wa.me/6281554107944?text=Halo%20Indy%20Buket,%20saya%20tertarik%20dengan%20produk%20Anda"
               target="_blank"
               rel="noopener noreferrer"
             >

@@ -1,4 +1,6 @@
-import { useState, useRef, useCallback } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { pageHead, productPath } from '../lib/seo';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { Star, Sparkles, CheckCircle, SlidersHorizontal, MessageCircle } from 'lucide-react';
 import { useSiteProducts } from '../hooks/useSiteProducts';
 import type { SiteProduct } from '../hooks/useSiteProducts';
@@ -12,10 +14,9 @@ interface ProductImageSliderProps {
   isOOS: boolean;
   label: { text: string; bg: string; color: string } | null;
   onOrder: (e: React.MouseEvent) => void;
-  onCardClick: () => void;
 }
 
-function ProductImageSlider({ product, isOOS, label, onOrder, onCardClick }: ProductImageSliderProps) {
+function ProductImageSlider({ product, isOOS, label, onOrder }: ProductImageSliderProps) {
   const rawImages = Array.isArray(product.images) ? product.images : [];
   const images = rawImages.slice(0, 5); // max 5 gambar
   const primaryIdx = images.findIndex(i => i.is_primary);
@@ -53,7 +54,6 @@ function ProductImageSlider({ product, isOOS, label, onOrder, onCardClick }: Pro
       className="relative w-full aspect-[4/5] mb-5 overflow-hidden rounded-xl bg-surface-container-low shadow-sm"
       onMouseEnter={startSlideshow}
       onMouseLeave={stopSlideshow}
-      onClick={onCardClick}
     >
       {/* Images with crossfade */}
       {orderedImages.map((img, idx) => (
@@ -121,7 +121,7 @@ function ProductImageSlider({ product, isOOS, label, onOrder, onCardClick }: Pro
 
       {/* WA order button (hover) */}
       <a
-        href={`https://wa.me/6281554107944?text=Halo%20Indy%20Bucket%2C%20saya%20tertarik%20dengan%20*${encodeURIComponent(product.name)}*.%20Boleh%20info%20harga%20dan%20detailnya%3F`}
+        href={`https://wa.me/6281554107944?text=Halo%20Indy%20Buket%2C%20saya%20tertarik%20dengan%20*${encodeURIComponent(product.name)}*.%20Boleh%20info%20harga%20dan%20detailnya%3F`}
         target="_blank"
         rel="noopener noreferrer"
         onClick={onOrder}
@@ -141,12 +141,26 @@ const labelConfig = {
 };
 
 export default function Collections() {
-  const { products, loading } = useSiteProducts();
-  const [error] = useState('');
+  const { products, loading, failed } = useSiteProducts();
+  const { slug } = useParams();
+  const { state, pathname } = useLocation();
+  const navigate = useNavigate();
+  const productId = slug?.match(/-(\d+)$/)?.[1];
+  const selectedProduct = products.find(p => String(p.id) === productId);
+  const error = failed ? 'Koleksi belum bisa dimuat. Silakan coba lagi.' :
+    slug && !loading && !selectedProduct ? 'Buket tidak ditemukan.' : '';
+
+  useEffect(() => {
+    if (!slug || loading || failed) return;
+    document.head.querySelectorAll('[data-seo]').forEach(tag => tag.remove());
+    document.head.insertAdjacentHTML('beforeend', pageHead(pathname, selectedProduct));
+  }, [slug, pathname, selectedProduct, loading, failed]);
   const [filter, setFilter] = useState<FilterType>('all');
   const [sort, setSort] = useState<'newest'>('newest');
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedProduct, setSelectedProduct] = useState<SiteProduct | null>(null);
+  if (selectedProduct && pathname !== productPath(selectedProduct)) {
+    return <Navigate replace to={productPath(selectedProduct)} state={state} />;
+  }
 
   const ITEMS_PER_PAGE = 12;
 
@@ -239,6 +253,8 @@ export default function Collections() {
               <SlidersHorizontal size={28} className="text-on-surface-variant" />
             </div>
             <p className="text-on-surface-variant font-body-md">{error}</p>
+            {failed ? <button className="underline" onClick={() => window.location.reload()}>Coba lagi</button>
+              : <Link className="underline" to="/collections">Lihat koleksi</Link>}
           </div>
         )}
 
@@ -273,7 +289,7 @@ export default function Collections() {
                 return (
                   <article
                     key={product.id}
-                    onClick={() => setSelectedProduct(product)}
+                    onClick={() => navigate(productPath(product), { state: { fromCatalog: true } })}
                     className="group cursor-pointer bg-surface-white/30 hover:bg-surface-white/80 backdrop-blur-sm border border-outline-variant/20 rounded-[2rem] p-4 hover:shadow-[0_16px_40px_rgba(95,57,40,0.08)] hover:-translate-y-1.5 transition-all duration-500 flex flex-col justify-between"
                     data-aos="fade-up"
                     data-aos-delay={(index % 3) * 100}
@@ -285,7 +301,6 @@ export default function Collections() {
                         isOOS={isOOS}
                         label={label}
                         onOrder={e => e.stopPropagation()}
-                        onCardClick={() => setSelectedProduct(product)}
                       />
 
                       {/* Info */}
@@ -303,12 +318,14 @@ export default function Collections() {
                     </div>
 
                     <div className="mt-4 text-center">
-                      <button
-                        onClick={() => setSelectedProduct(product)}
+                      <Link
+                        to={productPath(product)}
+                        state={{ fromCatalog: true }}
+                        onClick={e => e.stopPropagation()}
                         className={`inline-flex items-center justify-center text-[11px] font-semibold transition-all duration-300 gap-1 pb-0.5 ${isOOS ? 'text-text-muted opacity-50' : 'text-primary-container border-b border-primary-container/0 group-hover:border-primary-container/80'}`}
                       >
                         Lihat Detail <span className="translate-x-0 group-hover:translate-x-1 transition-transform">→</span>
-                      </button>
+                      </Link>
                     </div>
                   </article>
                 );
@@ -383,7 +400,7 @@ export default function Collections() {
             Setiap bouquet kami dibuat custom sesuai keinginan Anda. Hubungi kami untuk konsultasi tema, warna, dan harga!
           </p>
           <a
-            href="https://wa.me/6281554107944?text=Halo%20Indy%20Bucket%2C%20saya%20tertarik%20dengan%20koleksi%20bouquet%20Anda.%20Boleh%20info%20harga%3F"
+            href="https://wa.me/6281554107944?text=Halo%20Indy%20Buket%2C%20saya%20tertarik%20dengan%20koleksi%20bouquet%20Anda.%20Boleh%20info%20harga%3F"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3 px-8 py-4 bg-primary text-on-primary rounded-full font-semibold text-sm uppercase tracking-widest hover:bg-primary-container transition-colors shadow-lg hover:shadow-xl hover:-translate-y-0.5 transform duration-200"
@@ -396,8 +413,12 @@ export default function Collections() {
 
       {/* ─── Product Detail Modal ──────────────────────────────────── */}
       <ProductModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
+        product={selectedProduct ?? null}
+        onClose={() => {
+          if (!selectedProduct) return;
+          if (state?.fromCatalog) navigate(-1);
+          else navigate('/collections', { replace: true });
+        }}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { pickupMap } from '../lib/seo';
 
 export default function Footer() {
   return (
@@ -10,12 +11,12 @@ export default function Footer() {
             <div className="relative h-12 w-12 flex items-center justify-center">
               <img
                 src="/img/Logo.webp"
-                alt="Indy Bucket Logo"
+                alt="Indy Buket Logo"
                 className="h-full w-full object-contain"
               />
             </div>
             <span className="font-headline-sm text-headline-sm text-on-primary-container">
-              Indy Bucket
+              Indy Buket
             </span>
           </div>
 
@@ -30,7 +31,9 @@ export default function Footer() {
             </p>
             <p className="flex items-center gap-2">
               <span className="w-1 h-1 rounded-full bg-on-primary-container/50"></span>
-              Berbasis di Surabaya
+              <a href={pickupMap} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+                Ambil sesuai janji di Banyu Urip Wetan, Putat Jaya, Sawahan, Surabaya
+              </a>
             </p>
             <p className="flex items-center gap-2">
               <span className="w-1 h-1 rounded-full bg-on-primary-container/50"></span>
@@ -140,7 +143,7 @@ export default function Footer() {
 
         <div className="md:col-span-6 mt-stack-lg pt-stack-md border-t border-on-primary-container/20 flex flex-col md:flex-row justify-between items-center gap-4">
           <span className="font-body-sm text-body-sm text-on-primary-container/80">
-            © {new Date().getFullYear()} Indy Bucket. All rights reserved.
+            © {new Date().getFullYear()} Indy Buket. All rights reserved.
           </span>
         </div>
       </div>

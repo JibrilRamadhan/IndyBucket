@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import HeroSlider from '../components/HeroSlider';
 import type { SiteProduct } from '../hooks/useSiteProducts';
-import ProductModal from '../components/ProductModal';
+import { useNavigate } from 'react-router-dom';
+import { productPath } from '../lib/seo';
 
 // Lazy load semua section bawah — hanya HeroSlider yang immediate load
 const Discover    = lazy(() => import('../components/Discover'));
@@ -43,7 +44,8 @@ function LazySection({ children, minHeight = '60vh' }: { children: React.ReactNo
 }
 
 export default function Home() {
-  const [selectedProduct, setSelectedProduct] = useState<SiteProduct | null>(null);
+  const navigate = useNavigate();
+  const openProduct = (product: SiteProduct) => navigate(productPath(product), { state: { fromCatalog: true } });
 
   return (
     <>
@@ -52,22 +54,18 @@ export default function Home() {
 
       {/* Section bawah — lazy load saat mendekati viewport */}
       <LazySection>
-        <Discover onSelectProduct={setSelectedProduct} />
+        <Discover onSelectProduct={openProduct} />
       </LazySection>
       <LazySection>
-        <FreshBlooms onSelectProduct={setSelectedProduct} />
+        <FreshBlooms onSelectProduct={openProduct} />
       </LazySection>
       <LazySection>
-        <BestSellers onSelectProduct={setSelectedProduct} />
+        <BestSellers onSelectProduct={openProduct} />
       </LazySection>
       <LazySection>
         <CTA />
       </LazySection>
 
-      <ProductModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-      />
     </>
   );
 }
